@@ -15,7 +15,8 @@ a new tested firmware release.
 
 ## Build from source
 
-Requirements: Python 3.11+, Git, and PlatformIO Core 6.2.0. Install
+Requirements: Python 3.11+, Git, and PlatformIO Core 6.2.0. The Atmel AVR platform is pinned to 5.3.0 in
+`platformio.ini`. Install
 PlatformIO Core and build from the repository root:
 
 ```sh
