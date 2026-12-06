@@ -32,10 +32,13 @@ repository, pinned to the stable **2.0.1** tag in `platformio.ini`.
 No local Arduino libraries directory is needed. The experimental
 `WMExtention` TWI reliability branch is not used.
 
-The AVR board is `ATmega8` with PlatformIO's default 16 MHz CPU clock.
-**Confirm the actual MDCC oscillator frequency and fuse settings** before
-programming. A successful build alone does not establish hardware
-compatibility.
+The AVR board is `ATmega8` with an explicitly configured **16 MHz**
+clock, matching the Q1 crystal value shown in the MDCC schematic.
+The historical fuse values **LFUSE = `0xDF`, HFUSE = `0xCB`** are stored
+in `platformio.ini` and explained in [docs/fuses.md](docs/fuses.md).
+These values have not been independently verified by hardware readback.
+Normal builds and GitHub Actions do **not** write fuses.
+A successful build alone does not establish hardware compatibility.
 
 ## Automated build
 
@@ -54,7 +57,10 @@ pio run -e mdcc -t upload
 ```
 
 **Flashing is not automated by CI.** The custom `avrdude.conf` and
-the connected programmer are still required for local upload.
+the connected programmer are still required for local upload. Fuse
+programming is a distinct, potentially disruptive operation and is **not**
+performed by a regular build or upload; follow [docs/fuses.md](docs/fuses.md)
+for precautions before intentionally programming fuse bits.
 
 ## Draft release workflow
 
