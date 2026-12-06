@@ -1,0 +1,70 @@
+name: Draft MDCC firmware release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  draft-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout tagged firmware
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO Core
+        run: python -m pip install platformio==6.2.0
+
+      - name: Build Type S/C firmware
+        run: pio run -e mdcc
+
+      - name: Record firmware size
+        run: pio run -e mdcc -t size
+
+      - name: Package HEX and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp .pio/build/mdcc/firmware.hex "dist/mdcc-fw-${GITHUB_REF_NAME}-type-sc.hex"
+          (cd dist && sha256sum ./*.hex > SHA256SUMS.txt)
+
+      - name: Create unpublished draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            exit 1
+          fi
+          cat > /tmp/release-notes.md <<'NOTES'
+          MDCC firmware for Type S/C only.
+
+          This is an unpublished draft. Before publishing, verify:
+          - exact target PCB revision, oscillator frequency and fuse settings;
+          - real Wii / NES/SNES Mini hardware tests;
+          - watchdog, turbo and button mapping behavior;
+          - firmware license and release version.
+
+          Type L is intentionally not included.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/mdcc-fw-${GITHUB_REF_NAME}-type-sc.hex" \
+            dist/SHA256SUMS.txt \
+            --verify-tag \
+            --draft \
+            --title "MDCC firmware ${GITHUB_REF_NAME}" \
+            --notes-file /tmp/release-notes.md

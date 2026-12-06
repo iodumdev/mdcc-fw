@@ -1,0 +1,47 @@
+name: Build MDCC firmware (Type S/C)
+
+on:
+  push:
+    branches:
+      - master
+      - chore/build-and-release
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout firmware
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO Core
+        run: python -m pip install platformio==6.2.0
+
+      - name: Build Type S/C firmware
+        run: pio run -e mdcc
+
+      - name: Show Flash and SRAM usage
+        run: pio run -e mdcc -t size
+
+      - name: Prepare HEX
+        run: |
+          mkdir -p dist
+          cp .pio/build/mdcc/firmware.hex dist/mdcc-fw-type-sc.hex
+
+      - name: Upload compiled HEX
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdcc-fw-type-sc
+          path: dist/mdcc-fw-type-sc.hex
+          if-no-files-found: error
+          retention-days: 30
