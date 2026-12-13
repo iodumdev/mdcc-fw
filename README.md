@@ -62,22 +62,6 @@ programming is a distinct, potentially disruptive operation and is **not**
 performed by a regular build or upload; follow [docs/fuses.md](docs/fuses.md)
 for precautions before intentionally programming fuse bits.
 
-## Draft release workflow
-
-After a firmware version has been tested on the intended hardware,
-tag the approved commit using a tag beginning with `v` (for example
-`v2.1.0`) and push the tag to GitHub. The
-`.github/workflows/draft-release.yml` workflow will:
-
-1. Build the **Type S/C** HEX from the tagged commit.
-2. Package `mdcc-fw-<tag>-type-sc.hex` and `SHA256SUMS.txt`.
-3. Create a **draft** GitHub Release, never automatically publishing it.
-
-Review the generated HEX, release notes, license obligations and actual
-device test results before manually publishing any release. The
-`version 2.0` comment in `src/main.cpp` has deliberately not been
-changed by this build-configuration update.
-
 ## Hardware status
 
 - Build support is specific to the Type S/C firmware variant.
